@@ -48,7 +48,6 @@ Un pipeline typique prépare les documents, les découpe, indexe leurs représen
 .
 ├── 001_introducing-RAG.ipynb  # Introduction et exercices de découpage
 ├── report.md                  # Document d'exemple utilisé par le notebook
-├── .env.example               # Modèle local des variables de configuration
 ├── pyproject.toml             # Métadonnées du projet et dépendances uv
 ├── uv.lock                    # Verrouillage reproductible des dépendances
 └── README.md
@@ -64,7 +63,6 @@ Depuis la racine du dépôt, dans PowerShell :
 
 ```powershell
 uv sync --inexact
-Copy-Item .env.example .env
 ```
 
 `uv sync --inexact` crée ou synchronise l'environnement du projet à partir de `pyproject.toml` et `uv.lock` sans supprimer les paquets supplémentaires d'un `.venv` préexistant. C'est utile ici, car l'environnement local contenait déjà des outils Jupyter. Dans un environnement neuf, `uv sync` suffit. L'environnement se trouve dans `.venv/`, qui n'est pas suivi par Git. Le projet commence sans dépendance applicative ; les outils et bibliothèques nécessaires seront ajoutés aux étapes correspondantes.
@@ -80,7 +78,7 @@ Vous pouvez aussi ouvrir `001_introducing-RAG.ipynb` dans VS Code et sélectionn
 
 ## Configuration et secrets
 
-Renseignez uniquement les variables nécessaires dans `.env` pour les exercices qui utiliseront un fournisseur de modèles :
+Le fichier `.env` est local et ignoré par Git. Créez-le uniquement lorsque les exercices utiliseront un fournisseur de modèles, puis ajoutez les variables nécessaires :
 
 ```dotenv
 LLM_API_KEY=
@@ -89,7 +87,7 @@ LLM_MODEL=
 EMBEDDING_MODEL=
 ```
 
-Ces noms sont des exemples génériques à adapter au fournisseur retenu. Ne renseignez jamais une vraie clé dans `.env.example`, dans un notebook ou dans un commit Git. Le notebook actuel n'a pas encore besoin de ces variables.
+Ces noms sont des exemples génériques à adapter au fournisseur retenu. Ne renseignez jamais une vraie clé dans un notebook ou dans un commit Git. Le notebook actuel n'a pas encore besoin de ces variables.
 
 ## Commandes uv utiles
 
