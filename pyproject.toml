@@ -1,0 +1,7 @@
+[project]
+name = "rag"
+version = "0.1.0"
+description = "Parcours pratique pour apprendre le Retrieval-Augmented Generation."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
