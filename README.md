@@ -1,104 +1,95 @@
-# RAG et recherche agentique
+# RAG : des fondations à la recherche hybride
 
-Parcours pratique pour comprendre et construire, étape par étape, un système de **Retrieval-Augmented Generation (RAG)**. Les notebooks servent de support aux expérimentations : on part du découpage de documents, puis on avance vers la recherche et l'assemblage d'un flux RAG complet.
+Parcours pédagogique pour comprendre les principales briques d'un système de **Retrieval-Augmented Generation (RAG)**. Les notebooks construisent progressivement un pipeline de recherche : préparation des documents, embeddings, recherche vectorielle, recherche lexicale BM25, puis combinaison des résultats.
 
-> **État du dépôt :** l'introduction au RAG et les premières stratégies de découpage sont présentées dans le notebook. Les autres étapes ci-dessous constituent la feuille de route du cours ; elles ne sont pas toutes implémentées à ce stade.
+Le dépôt privilégie des implémentations explicites et lisibles afin de montrer comment fonctionne chaque étape. Les index des exercices sont en mémoire et ne constituent pas une base vectorielle persistante ni un service prêt pour la production.
 
-## Objectifs
+## Parcours
 
-- Comprendre pourquoi et comment donner à un modèle de langage du contexte pertinent issu de documents.
-- Comparer les stratégies de découpage et leur effet sur la qualité de la recherche.
-- Transformer des passages de texte en représentations vectorielles et retrouver les passages utiles.
-- Assembler et évaluer un pipeline RAG, de l'ingestion des documents à la réponse.
-- Comparer la recherche sémantique à la recherche lexicale BM25 et explorer une approche multi-index.
-- Comprendre les bases de la recherche agentique et les choix de conception associés.
+À suivre dans l'ordre, en exécutant les cellules de chaque notebook de haut en bas :
 
-## Parcours et concepts
+| Notebook | Sujet | Contenu |
+|---|---|---|
+| [001_introducing-RAG.ipynb](./001_introducing-RAG.ipynb) | Introduction et découpage | Notions de RAG et comparaison de découpages par taille, phrases et sections. |
+| [002_embeddings.ipynb](./002_embeddings.ipynb) | Embeddings | Création d'embeddings avec Voyage AI et préparation des chunks de `report.md`. |
+| [003_vectordb.ipynb](./003_vectordb.ipynb) | Recherche vectorielle | Implémentation d'un index en mémoire, avec distances cosinus et euclidienne, puis recherche des chunks proches d'une requête. |
+| [004_bm25.ipynb](./004_bm25.ipynb) | Recherche lexicale BM25 | Tokenisation, calcul des scores BM25 et classement des chunks selon les termes de la requête. |
+| [005_hybrid.ipynb](./005_hybrid.ipynb) | Recherche hybride | Combinaison des index vectoriel et BM25 avec une fusion des rangs réciproques (RRF). |
 
-| Étape | Sujet | Concepts abordés | État |
-|---|---|---|---|
-| 1 | Introduction au RAG | Limites du contexte d'un LLM, récupération de passages, génération conditionnée par le contexte | Présentée |
-| 2 | Stratégies de découpage | Découpage par taille, phrases/structure et sections, taille des chunks, chevauchement | Présentée |
-| 3 | Embeddings de texte | Représentation vectorielle, similarité sémantique et récupération de passages | À explorer |
-| 4 | Flux RAG complet | Ingestion, préparation, indexation, récupération, construction du prompt et génération | À explorer |
-| 5 | Implémentation du flux RAG | Mise en œuvre des composants et expérimentation de bout en bout | À explorer |
-| 6 | Recherche lexicale BM25 | Correspondance lexicale, classement des résultats et comparaison avec la recherche sémantique | À explorer |
-| 7 | Pipeline RAG multi-index | Combinaison de plusieurs index et stratégies de récupération | À explorer |
-
-### Pourquoi le découpage compte
-
-Un chunk trop grand peut apporter du contexte inutile ; un chunk trop petit peut perdre le sens d'un passage. Le découpage par taille est une base robuste, le découpage par phrases préserve davantage la forme du texte, et le découpage par sections exploite la structure d'un document. Le choix dépend des documents et de l'usage visé ; le chevauchement aide à conserver le contexte entre deux chunks.
-
-### Vue d'ensemble d'un pipeline RAG
-
-Un pipeline typique prépare les documents, les découpe, indexe leurs représentations, récupère les passages pertinents pour une question, puis fournit ces passages à un modèle de langage afin qu'il formule une réponse ancrée dans les sources. La recherche lexicale BM25 et les embeddings répondent à des besoins différents ; une architecture multi-index permet d'étudier leur combinaison.
-
-## Stack technique
-
-- **Python** pour les exercices et l'implémentation des composants.
-- **Jupyter Notebook** (`.ipynb`) pour expliquer, exécuter et comparer les expériences.
-- **uv** pour gérer le projet Python, ses dépendances et son environnement virtuel.
-- **Git** pour suivre les étapes du cours.
-- **Markdown** comme format de document d'exemple dans `report.md`.
-- Les bibliothèques de modèles, d'embeddings et d'index seront choisies et ajoutées au fur et à mesure des étapes ; aucune bibliothèque RAG particulière n'est imposée par la configuration initiale.
+Les notebooks `002`, `003` et `005` utilisent Voyage AI pour produire des embeddings. Le notebook BM25 est lexical et n'a pas besoin de cette API.
 
 ## Structure du dépôt
 
 ```text
 .
-├── 001_introducing-RAG.ipynb  # Introduction et exercices de découpage
-├── report.md                  # Document d'exemple utilisé par le notebook
-├── pyproject.toml             # Métadonnées du projet et dépendances uv
-├── uv.lock                    # Verrouillage reproductible des dépendances
+├── 001_introducing-RAG.ipynb  # Introduction et stratégies de découpage
+├── 002_embeddings.ipynb       # Embeddings Voyage AI
+├── 003_vectordb.ipynb         # Index vectoriel en mémoire
+├── 004_bm25.ipynb             # Recherche lexicale BM25
+├── 005_hybrid.ipynb           # Recherche hybride vectorielle + BM25
+├── report.md                  # Document d'exemple utilisé par les notebooks
+├── pyproject.toml             # Dépendances et configuration du projet
+├── uv.lock                    # Versions verrouillées pour reproduire l'environnement
 └── README.md
 ```
 
-Le fichier `.env` local est volontairement ignoré par Git. Le notebook actuel lit directement le document d'exemple et ne charge pas encore de variables d'environnement.
+## Prérequis
+
+- Python **3.10 ou plus récent**
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- Git
+- Pour ouvrir les notebooks dans VS Code : les extensions **Python** et **Jupyter**
 
 ## Installation
-
-Prérequis : Python **3.10 ou plus récent** et Git. Installez `uv` selon la [documentation officielle](https://docs.astral.sh/uv/getting-started/installation/) si la commande n'est pas déjà disponible.
 
 Depuis la racine du dépôt, dans PowerShell :
 
 ```powershell
-uv sync --inexact
+uv sync
 ```
 
-`uv sync --inexact` crée ou synchronise l'environnement du projet à partir de `pyproject.toml` et `uv.lock` sans supprimer les paquets supplémentaires d'un `.venv` préexistant. C'est utile ici, car l'environnement local contenait déjà des outils Jupyter. Dans un environnement neuf, `uv sync` suffit. L'environnement se trouve dans `.venv/`, qui n'est pas suivi par Git. Le projet commence sans dépendance applicative ; les outils et bibliothèques nécessaires seront ajoutés aux étapes correspondantes.
+`uv` crée l'environnement `.venv` et installe les dépendances verrouillées dans `uv.lock`, y compris `ipykernel` pour exécuter les notebooks. Dans VS Code, ouvrez le dépôt, choisissez le noyau Python de `.venv` et exécutez les cellules. Si le noyau n'apparaît pas encore, sélectionnez **Python Environments** puis l'interpréteur `.venv`.
 
-Pour ouvrir le notebook, installez Jupyter dans l'environnement du projet puis lancez-le :
+Pour lancer JupyterLab depuis le même environnement :
 
 ```powershell
-uv add --dev jupyter ipykernel
 uv run jupyter lab
 ```
 
-Vous pouvez aussi ouvrir `001_introducing-RAG.ipynb` dans VS Code et sélectionner l'interpréteur Python du dossier `.venv`.
+Utilisez `uv sync` après une modification des dépendances ou pour reconstruire l'environnement depuis le verrou. Évitez `uv sync --no-dev` si vous avez besoin d'exécuter les notebooks : `ipykernel` et Jupyter sont déclarés dans le groupe de dépendances de développement.
 
-## Configuration et secrets
+## Clé Voyage AI
 
-Le fichier `.env` est local et ignoré par Git. Créez-le uniquement lorsque les exercices utiliseront un fournisseur de modèles, puis ajoutez les variables nécessaires :
+Créez un fichier `.env` à la racine du dépôt :
 
 ```dotenv
-LLM_API_KEY=
-LLM_BASE_URL=
-LLM_MODEL=
-EMBEDDING_MODEL=
+VOYAGE_API_KEY=votre_cle_voyage_ai
 ```
 
-Ces noms sont des exemples génériques à adapter au fournisseur retenu. Ne renseignez jamais une vraie clé dans un notebook ou dans un commit Git. Le notebook actuel n'a pas encore besoin de ces variables.
+Les notebooks chargent cette variable avec `python-dotenv`. Le fichier `.env` est ignoré par Git : ne publiez jamais votre clé dans un notebook, un commit ou une capture d'écran. Sans clé valide, les cellules qui appellent l'API Voyage AI ne pourront pas générer d'embeddings ; les exercices BM25 restent indépendants de cette API.
 
-## Commandes uv utiles
+## Stack technique
+
+| Couche | Technologie | Rôle |
+|---|---|---|
+| Langage | Python `>=3.10` | Code des exercices et implémentation des index. |
+| Notebooks | Jupyter `>=1.1.1`, `ipykernel >=7.3.0` | Exécution des notebooks dans JupyterLab ou VS Code. |
+| Environnement | `uv`, `pyproject.toml`, `uv.lock` | Gestion de l'environnement et verrouillage des dépendances. |
+| Embeddings | SDK `voyageai >=0.6.1`, modèle `voyage-3-large` | Création des vecteurs pour les recherches sémantiques. |
+| Configuration | `python-dotenv >=1.2.5`, fichier `.env` | Chargement local de `VOYAGE_API_KEY`. |
+| Recherche vectorielle | `VectorIndex`, implémenté dans les notebooks | Index en mémoire utilisant les distances cosinus ou euclidienne ; aucune base vectorielle externe. |
+| Recherche lexicale | `BM25Index`, implémenté dans les notebooks | Calcul et classement BM25 avec tokenisation Python. |
+| Recherche hybride | `Retriever`, implémenté dans le notebook 005 | Fusion des classements avec Reciprocal Rank Fusion (RRF). |
+
+Les index et le retriever sont du code pédagogique inclus dans les notebooks, pas des dépendances installées depuis un paquet externe.
+
+Pour ajouter une dépendance d'exécution ou un outil de développement :
 
 ```powershell
-uv sync                         # Synchroniser l'environnement avec le verrou
-uv add nom-du-paquet            # Ajouter une dépendance d'exécution
-uv add --dev nom-de-l-outil     # Ajouter un outil de développement
-uv run python --version         # Exécuter une commande dans l'environnement du projet
-uv lock --check                 # Vérifier que le verrou correspond au projet
+uv add nom-du-paquet
+uv add --dev nom-de-l-outil
 ```
 
-## Progression
+## Portée actuelle
 
-Chaque partie du cours pourra être ajoutée sous forme de notebook ou de module Python dédié, accompagnée de ses exemples et, lorsque pertinent, de tests. Les étapes terminées, dépendances et commandes seront actualisées ici à mesure de l'avancement.
+Les exercices couvrent la récupération et le classement de passages. Les index vectoriel et BM25 sont des implémentations pédagogiques stockées en mémoire : ils ne persistent pas après l'arrêt du noyau. Le dépôt ne met pas encore en œuvre une base vectorielle de production, la génération d'une réponse par un LLM, ni une évaluation complète du pipeline.

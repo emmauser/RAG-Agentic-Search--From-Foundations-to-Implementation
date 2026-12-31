@@ -4,4 +4,13 @@ version = "0.1.0"
 description = "Parcours pratique pour apprendre le Retrieval-Augmented Generation."
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "python-dotenv>=1.2.5",
+    "voyageai>=0.6.1",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.3.0",
+    "jupyter>=1.1.1",
+]
